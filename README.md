@@ -1,12 +1,13 @@
 # Agent Review Agent System
 
-Hệ thống này dùng để review chất lượng agent/prompt/skill/rule trước khi đưa vào một agent system chính.
+Hệ thống này dùng để review chất lượng agent/prompt/skill/rule trước khi đưa vào một agent system chính, đồng thời đánh giá agent có hiệu quả thực tế không khi có runtime output, transcript, test result hoặc benchmark result.
 
 Mục tiêu:
 
 - Phát hiện prompt mơ hồ, scope quá rộng hoặc overlap với agent khác.
 - Kiểm tra workflow, input handling, output schema và severity rules.
 - Tìm conflict giữa agent, skill và rule.
+- Đánh giá effectiveness của agent bằng evidence thực tế thay vì chỉ nhìn prompt.
 - Đưa ra khuyến nghị sửa cụ thể, không tự rewrite khi chưa được yêu cầu.
 
 ## Cấu Trúc
@@ -21,13 +22,15 @@ Agent Review Agent/
 │   ├── skill-review-agent.md
 │   ├── rule-review-agent.md
 │   ├── system-review-agent.md
-│   └── conflict-review-agent.md
+│   ├── conflict-review-agent.md
+│   └── effectiveness-review-agent.md
 ├── skills/
 │   ├── agent-prompt-review.md
 │   ├── agent-skill-review.md
 │   ├── agent-rule-review.md
 │   ├── agent-system-review.md
-│   └── agent-conflict-review.md
+│   ├── agent-conflict-review.md
+│   └── agent-effectiveness-review.md
 ├── rules/
 │   ├── review-persona.md
 │   ├── severity.md
@@ -36,8 +39,10 @@ Agent Review Agent/
 │   ├── confirmation-policy.md
 │   ├── artifact-type-routing.md
 │   ├── conflict-policy.md
-│   └── language.md
+│   ├── language.md
+│   └── effectiveness-metrics.md
 ├── input/
+│   └── test-cases/
 └── output/
 ```
 
@@ -47,6 +52,22 @@ Agent Review Agent/
 2. Chạy Agent Review Agent với yêu cầu review rõ artifact.
 3. Lưu review report vào `output/`.
 4. Nếu report có CRITICAL, sửa artifact trước khi đưa vào hệ thống chính.
+
+## Đánh Giá Hiệu Quả Agent
+
+Để review một agent có hiệu quả không, chuẩn bị tối thiểu:
+
+- Agent prompt hoặc mô tả agent cần đánh giá.
+- Test case hoặc mục tiêu agent phải đạt.
+- Runtime output, transcript, test result hoặc benchmark result.
+
+Nếu chỉ có prompt hoặc chỉ có test case dự kiến, report phải kết luận `INSUFFICIENT EVIDENCE` và chỉ được đề xuất test plan/readiness improvement.
+
+Test case mẫu nằm tại:
+
+```text
+input/test-cases/test-case-template.md
+```
 
 ## Quy Ước Lưu Report
 
@@ -75,6 +96,7 @@ Không ghi đè version cũ. Nếu report mới cùng artifact, tăng `v[N]`.
 | `agent-rule-review.md` | Rule hệ thống |
 | `agent-system-review.md` | `AGENTS.md`, cấu trúc thư mục, mapping agent/skill/rule |
 | `agent-conflict-review.md` | Conflict, overlap, dependency giữa nhiều artifact |
+| `agent-effectiveness-review.md` | Hiệu quả thực tế của agent qua runtime output/transcript/test result |
 
 ## Bộ Agent Review
 
@@ -86,6 +108,7 @@ Không ghi đè version cũ. Nếu report mới cùng artifact, tăng `v[N]`.
 | `rule-review-agent.md` | Review rule hệ thống |
 | `system-review-agent.md` | Review `AGENTS.md`, README, folder structure, mapping |
 | `conflict-review-agent.md` | Review conflict, overlap, dependency giữa nhiều artifact |
+| `effectiveness-review-agent.md` | Đánh giá agent có hiệu quả thực tế không |
 
 ## Bộ Rule
 
@@ -99,6 +122,7 @@ Không ghi đè version cũ. Nếu report mới cùng artifact, tăng `v[N]`.
 | `artifact-type-routing.md` | Chọn skill theo loại artifact |
 | `conflict-policy.md` | Precedence và xử lý conflict giữa artifact |
 | `language.md` | Ngôn ngữ và style review report |
+| `effectiveness-metrics.md` | Scorecard chấm hiệu quả runtime của agent |
 
 ## Trạng Thái
 

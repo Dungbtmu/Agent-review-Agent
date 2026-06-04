@@ -10,8 +10,8 @@ Agent Review Agent phải trả về report theo cấu trúc sau.
 | Hạng mục | Giá trị |
 |---|---|
 | Artifact được review | [Tên file / đường dẫn] |
-| Loại artifact | Agent prompt / Skill / Rule / System / Multi-artifact |
-| Review mode | Single reviewer / Multi-reviewer / Conflict review |
+| Loại artifact | Agent prompt / Skill / Rule / System / Multi-artifact / Runtime evidence / Effectiveness evaluation |
+| Review mode | Single reviewer / Multi-reviewer / Conflict review / Applied reviewer prompt in-session |
 | Reviewer đã dùng | [Danh sách reviewer] |
 | Skill đã dùng | [Danh sách skill] |
 | Rule đã dùng | [Danh sách rule] |
@@ -25,6 +25,7 @@ Agent Review Agent phải trả về report theo cấu trúc sau.
 | rule-review-agent | ... | APPLIED / SKIPPED | ... |
 | system-review-agent | ... | APPLIED / SKIPPED | ... |
 | conflict-review-agent | ... | APPLIED / SKIPPED | ... |
+| effectiveness-review-agent | ... | APPLIED / SKIPPED | ... |
 
 ## Findings
 
@@ -68,6 +69,45 @@ Bắt buộc khi dùng `conflict-review-agent` hoặc review từ 2 artifact tr�
 
 | Artifact A | Artifact B | Loại conflict | Mức độ | Khuyến nghị |
 |---|---|---|---|---|
+
+## Effectiveness Scorecard
+
+Bắt buộc khi dùng `effectiveness-review-agent`. Nếu không đánh giá hiệu quả runtime, ghi `Không áp dụng`.
+
+Nếu `Evidence level` là `PROMPT ONLY` hoặc `TEST PLAN ONLY`, điểm và tổng điểm phải ghi `N/A`, không chấm 0-5.
+
+| Tiêu chí | Điểm | Bằng chứng | Nhận xét |
+|---|---:|---|---|
+| Task Success | 0-5 / N/A | ... | ... |
+| Output Quality | 0-5 / N/A | ... | ... |
+| Instruction Following | 0-5 / N/A | ... | ... |
+| Robustness | 0-5 / N/A | ... | ... |
+| Efficiency | 0-5 / N/A | ... | ... |
+| Reliability | 0-5 / N/A | ... | ... |
+
+**Tổng điểm:** x/30 hoặc N/A
+**Evidence level:** PROMPT ONLY / TEST PLAN ONLY / SINGLE RUNTIME SAMPLE / MULTIPLE RUNTIME SAMPLES / BENCHMARK RESULT
+**Effectiveness Verdict:** EFFECTIVE / NEEDS IMPROVEMENT / NOT EFFECTIVE / INSUFFICIENT EVIDENCE
+
+Mapping bắt buộc:
+
+| Effectiveness Verdict | Verdict tổng |
+|---|---|
+| EFFECTIVE | READY nếu không có CRITICAL/MAJOR khác |
+| NEEDS IMPROVEMENT | NEEDS FIX |
+| NOT EFFECTIVE | BLOCKED |
+| INSUFFICIENT EVIDENCE | BLOCKED |
+
+## Quality Gate
+
+| Hạng mục | Kết quả | Ghi chú |
+|---|---|---|
+| Scope nhất quán giữa AGENTS/rule/reviewer | PASS/FAIL | ... |
+| Routing nhất quán giữa AGENTS/artifact-type-routing/reviewer | PASS/FAIL | ... |
+| Output schema đủ cho reviewer đã dùng | PASS/FAIL | ... |
+| Verdict mapping đúng | PASS/FAIL/N/A | ... |
+| README/structure phản ánh thay đổi mới | PASS/FAIL/N/A | ... |
+| Evidence đủ để chấm effectiveness | PASS/FAIL/N/A | ... |
 
 ## Missing Instructions
 

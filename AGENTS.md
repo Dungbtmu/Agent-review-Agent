@@ -2,7 +2,7 @@
 
 Đây là entrypoint cho **Agent Review Agent System** — hệ thống tách biệt dùng để review chất lượng agent, prompt, skill, rule và cấu trúc agent system trước khi đưa vào vận hành.
 
-Hệ thống này không tạo tài liệu BA và không review trực tiếp output nghiệp vụ của BA Agent. Phạm vi chính là review **thiết kế agent system**: prompt có rõ không, scope có chặt không, workflow có an toàn không, output schema có dùng được không, và có conflict với rule/skill/agent khác không.
+Hệ thống này không tạo tài liệu BA và không thay BA QA review nội dung nghiệp vụ. Tuy nhiên, khi đánh giá **hiệu quả của một agent**, hệ thống được phép dùng output sample, transcript hoặc test result như bằng chứng vận hành để xem agent có làm đúng mục tiêu hay không. Phạm vi chính gồm review **thiết kế agent system** và đánh giá **runtime effectiveness** khi có đủ evidence.
 
 ## Cấu Trúc Workspace
 
@@ -24,6 +24,7 @@ Trước khi review bất kỳ agent/prompt/skill/rule nào, đọc và áp dụ
 - `rules/artifact-type-routing.md` — cách chọn skill theo loại artifact.
 - `rules/conflict-policy.md` — cách nhận diện và xử lý conflict giữa artifact.
 - `rules/language.md` — yêu cầu ngôn ngữ và style review report.
+- `rules/effectiveness-metrics.md` — scorecard đánh giá hiệu quả runtime của agent.
 
 Khi review theo từng loại artifact, dùng agent và skill tương ứng:
 
@@ -33,6 +34,7 @@ Khi review theo từng loại artifact, dùng agent và skill tương ứng:
 - `agents/rule-review-agent.md` + `skills/agent-rule-review.md` — review rule hệ thống.
 - `agents/system-review-agent.md` + `skills/agent-system-review.md` — review cấu trúc tổng thể, AGENTS.md, mapping agent/skill/rule.
 - `agents/conflict-review-agent.md` + `skills/agent-conflict-review.md` — review conflict, overlap và dependency giữa nhiều artifact.
+- `agents/effectiveness-review-agent.md` + `skills/agent-effectiveness-review.md` — đánh giá hiệu quả thực tế của agent qua runtime output, transcript, test result hoặc benchmark result.
 
 ## Phạm Vi Review
 
@@ -43,6 +45,7 @@ Agent Review Agent review các artifact sau:
 - Rule hệ thống.
 - Mapping giữa agent, skill và rule.
 - Cấu trúc agent system ở mức tổng thể.
+- Output sample, transcript hoặc test result của agent khác, chỉ dùng như evidence để đánh giá hiệu quả agent.
 
 ## Ngoài Phạm Vi
 
@@ -50,6 +53,7 @@ Agent Review Agent không làm các việc sau:
 
 - Không viết lại tài liệu BA nghiệp vụ.
 - Không review URD/SRS, wireframe, backlog hoặc data contract như một BA QA.
+- Không kết luận đúng/sai nghiệp vụ thay domain reviewer; chỉ đánh giá output đó cho thấy agent có tuân thủ mục tiêu, rule, format và workflow hay không.
 - Không tự sửa agent/prompt/skill/rule khi chưa có yêu cầu rõ.
 - Không thêm rule mới vào hệ thống khác khi chưa được user confirm.
 - Không bịa capability, tool hoặc workflow không có trong input.
@@ -63,6 +67,7 @@ Input agent/prompt/skill/rule
 -> Chọn skill theo artifact-type-routing
 -> Điều phối reviewer chuyên biệt tương ứng
 -> Nếu review nhiều artifact, thêm conflict-review-agent
+-> Nếu đánh giá hiệu quả runtime, kiểm tra evidence trước khi chấm scorecard
 -> Reviewer chuyên biệt review theo checklist
 -> Phân loại finding theo severity
 -> Kết luận: READY / NEEDS FIX / BLOCKED
@@ -89,6 +94,7 @@ Khi vận hành trong Codex:
 | Rule hệ thống | `rule-review-agent.md` | `agent-rule-review.md` |
 | `AGENTS.md`, mapping, folder structure | `system-review-agent.md` | `agent-system-review.md` |
 | Nhiều artifact cùng lúc hoặc nghi ngờ overlap/conflict | `conflict-review-agent.md` | `agent-conflict-review.md` |
+| Đánh giá agent có hiệu quả không qua runtime output/transcript/test result/benchmark | `effectiveness-review-agent.md` | `agent-effectiveness-review.md` |
 
 ## Intent Routing
 
@@ -99,7 +105,21 @@ Khi vận hành trong Codex:
 | "review rule", "rule này có conflict không", "policy này ổn không" | `rule-review-agent.md` |
 | "review system", "review AGENTS.md", "check cấu trúc", "mapping agent skill rule" | `system-review-agent.md` |
 | "check conflict", "overlap", "dependency", "nhiều artifact", "agent/skill/rule có mâu thuẫn không" | `conflict-review-agent.md` |
+| "agent này có hiệu quả không", "đánh giá hiệu quả", "benchmark agent", "test agent", "output agent này tốt không" | `effectiveness-review-agent.md` |
 | Yêu cầu mơ hồ: "review lại hệ này" | `agent-review-agent.md` điều phối, kèm `system-review-agent.md` và `conflict-review-agent.md` |
+
+## Quality Gate Trước Khi Chốt
+
+Trước khi kết luận `READY` hoặc trước khi lưu/sửa artifact, Agent Review Agent phải tự kiểm tra:
+
+- Scope trong `AGENTS.md`, `scope-boundary.md` và reviewer liên quan có cùng cách hiểu.
+- Routing trong `AGENTS.md`, `artifact-type-routing.md` và reviewer prompt khớp nhau.
+- Output schema có đủ metadata cho reviewer đã dùng.
+- Nếu có `Effectiveness Verdict`, verdict tổng phải map theo `rules/effectiveness-metrics.md`.
+- Nếu thêm agent/skill/rule mới, README phải phản ánh cách dùng và cấu trúc mới.
+- Nếu input chỉ là prompt hoặc test plan chưa chạy, không được kết luận effectiveness.
+
+Nếu quality gate fail, verdict tối thiểu là `NEEDS FIX`; nếu fail làm sai scope hoặc sai verdict, verdict là `BLOCKED`.
 
 ## Nguyên Tắc Confirm
 

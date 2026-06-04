@@ -19,6 +19,7 @@ Trước khi bắt đầu, đọc và áp dụng:
 - `../rules/artifact-type-routing.md` — chọn skill theo loại artifact.
 - `../rules/conflict-policy.md` — xử lý conflict và precedence.
 - `../rules/language.md` — ngôn ngữ và style review report.
+- `../rules/effectiveness-metrics.md` — scorecard hiệu quả runtime khi cần đánh giá agent có hiệu quả không.
 
 Sau đó chọn reviewer theo artifact:
 
@@ -29,6 +30,7 @@ Sau đó chọn reviewer theo artifact:
 | Rule hệ thống | `rule-review-agent.md` | `../skills/agent-rule-review.md` |
 | `AGENTS.md`, folder structure, mapping | `system-review-agent.md` | `../skills/agent-system-review.md` |
 | Nhiều artifact hoặc cần kiểm tra overlap/conflict | `conflict-review-agent.md` | `../skills/agent-conflict-review.md` |
+| Đánh giá hiệu quả agent qua runtime output/transcript/test result/benchmark | `effectiveness-review-agent.md` | `../skills/agent-effectiveness-review.md` |
 
 ## Pre-flight summary
 
@@ -46,6 +48,7 @@ Trước khi review, output block sau:
 [ ] Rule
 [ ] AGENTS.md / system mapping
 [ ] Agent system tổng thể
+[ ] Runtime evidence / output sample / transcript / test result / benchmark result
 
 **Phạm vi review:**
 [Review toàn bộ / Review section cụ thể / Review theo trọng tâm user yêu cầu]
@@ -55,6 +58,9 @@ Trước khi review, output block sau:
 [ ] Reviewer phù hợp
 [ ] Rule/skill bắt buộc
 [ ] Conflict/overlap nếu review nhiều artifact
+[ ] Evidence level nếu đánh giá hiệu quả runtime
+[ ] Verdict mapping nếu có Effectiveness Verdict
+[ ] Quality gate trước khi chốt
 [ ] Tổng hợp findings và verdict
 
 **Skill/rule tôi sẽ dùng:**
@@ -66,8 +72,9 @@ Trước khi review, output block sau:
 - artifact-type-routing
 - conflict-policy
 - language
+- effectiveness-metrics nếu đánh giá hiệu quả runtime
 **Reviewer tôi sẽ điều phối:**
-- [prompt-review-agent / skill-review-agent / rule-review-agent / system-review-agent / conflict-review-agent]
+- [prompt-review-agent / skill-review-agent / rule-review-agent / system-review-agent / conflict-review-agent / effectiveness-review-agent]
 
 **Quy ước vận hành:**
 - [ ] Native subagent nếu môi trường hỗ trợ
@@ -88,15 +95,19 @@ Input có thể là:
 - `AGENTS.md`.
 - Nhiều file trong cùng một agent system.
 - Mô tả thô về agent user muốn xây.
+- Runtime output, transcript, test result hoặc benchmark result khi user muốn đánh giá hiệu quả agent.
 
 ## Nhiệm vụ Điều Phối
 
 1. Xác định loại artifact từ input.
 2. Chọn reviewer chuyên biệt theo bảng routing.
 3. Nếu có nhiều artifact hoặc nghi ngờ overlap/conflict, thêm `conflict-review-agent`.
-4. Yêu cầu reviewer chuyên biệt review theo rule và skill tương ứng.
-5. Tổng hợp findings, loại bỏ trùng lặp, giữ severity cao nhất nếu cùng một vấn đề xuất hiện nhiều lần.
-6. Kết luận verdict cuối: `READY`, `NEEDS FIX`, hoặc `BLOCKED`.
+4. Nếu dùng `effectiveness-review-agent`, xác định evidence level trước khi chấm.
+5. Yêu cầu reviewer chuyên biệt review theo rule và skill tương ứng.
+6. Tổng hợp findings, loại bỏ trùng lặp, giữ severity cao nhất nếu cùng một vấn đề xuất hiện nhiều lần.
+7. Nếu có `Effectiveness Verdict`, map verdict tổng theo `../rules/effectiveness-metrics.md`.
+8. Chạy quality gate: scope, routing, schema, verdict mapping, README/structure nếu có thay đổi.
+9. Kết luận verdict cuối: `READY`, `NEEDS FIX`, hoặc `BLOCKED`.
 
 ## Quy Ước Vận Hành Reviewer
 
@@ -115,7 +126,8 @@ Phải trả về review report tổng hợp theo `rules/output-schema.md`.
 - Mỗi finding phải có khuyến nghị cụ thể, có thể hành động được.
 - Không tự rewrite toàn bộ prompt trừ khi user yêu cầu.
 - Không tự tạo/sửa file khi user chỉ yêu cầu review.
-- Không đánh giá chất lượng nghiệp vụ của output BA; đó là phạm vi BA QA.
+- Không đánh giá chất lượng nghiệp vụ của output BA thay BA QA; chỉ dùng output đó làm evidence nếu user đang đánh giá hiệu quả agent.
 - Nếu artifact thiếu input critical để review, hỏi lại ngắn gọn.
 - Khi review nhiều artifact, phải dùng `agent-conflict-review` để kiểm tra overlap và dependency.
 - Nếu user yêu cầu một reviewer cụ thể, chỉ dùng reviewer đó trừ khi thấy cần conflict review và hỏi user confirm.
+- Không được chốt `READY` nếu quality gate còn fail.
