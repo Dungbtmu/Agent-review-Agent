@@ -20,6 +20,7 @@ Trước khi bắt đầu, đọc và áp dụng:
 - `../rules/conflict-policy.md` — xử lý conflict và precedence.
 - `../rules/language.md` — ngôn ngữ và style review report.
 - `../rules/effectiveness-metrics.md` — scorecard hiệu quả runtime khi cần đánh giá agent có hiệu quả không.
+- `../rules/handoff-export-policy.md` — export review report sang target agent inbox khi có handoff.
 
 Sau đó chọn reviewer theo artifact:
 
@@ -61,6 +62,7 @@ Trước khi review, output block sau:
 [ ] Evidence level nếu đánh giá hiệu quả runtime
 [ ] Verdict mapping nếu có Effectiveness Verdict
 [ ] Quality gate trước khi chốt
+[ ] Handoff export nếu target agent có inbox
 [ ] Tổng hợp findings và verdict
 
 **Skill/rule tôi sẽ dùng:**
@@ -73,6 +75,7 @@ Trước khi review, output block sau:
 - conflict-policy
 - language
 - effectiveness-metrics nếu đánh giá hiệu quả runtime
+- handoff-export-policy nếu export report sang target agent
 **Reviewer tôi sẽ điều phối:**
 - [prompt-review-agent / skill-review-agent / rule-review-agent / system-review-agent / conflict-review-agent / effectiveness-review-agent]
 
@@ -107,7 +110,8 @@ Input có thể là:
 6. Tổng hợp findings, loại bỏ trùng lặp, giữ severity cao nhất nếu cùng một vấn đề xuất hiện nhiều lần.
 7. Nếu có `Effectiveness Verdict`, map verdict tổng theo `../rules/effectiveness-metrics.md`.
 8. Chạy quality gate: scope, routing, schema, verdict mapping, README/structure nếu có thay đổi.
-9. Kết luận verdict cuối: `READY`, `NEEDS FIX`, hoặc `BLOCKED`.
+9. Nếu report có `Fix Handoff For Target Agent` và target agent có inbox, export report theo `../rules/handoff-export-policy.md`.
+10. Kết luận verdict cuối: `READY`, `NEEDS FIX`, hoặc `BLOCKED`.
 
 ## Quy Ước Vận Hành Reviewer
 
@@ -131,3 +135,4 @@ Phải trả về review report tổng hợp theo `rules/output-schema.md`.
 - Khi review nhiều artifact, phải dùng `agent-conflict-review` để kiểm tra overlap và dependency.
 - Nếu user yêu cầu một reviewer cụ thể, chỉ dùng reviewer đó trừ khi thấy cần conflict review và hỏi user confirm.
 - Không được chốt `READY` nếu quality gate còn fail.
+- Khi export report, chỉ tạo/copy review report sang target inbox; không sửa target agent và không tự gọi target fix agent.

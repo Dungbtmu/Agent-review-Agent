@@ -109,6 +109,29 @@ Mapping bắt buộc:
 | README/structure phản ánh thay đổi mới | PASS/FAIL/N/A | ... |
 | Evidence đủ để chấm effectiveness | PASS/FAIL/N/A | ... |
 
+## Fix Handoff For Target Agent
+
+Bắt buộc khi review report có finding cần target agent tự sửa. Nếu không cần target agent sửa, ghi `Không áp dụng`.
+
+| Finding ID | Target Agent System | Target File | Target Section | Action Type | Fix Instruction | Acceptance Criteria |
+|---|---|---|---|---|---|---|
+| MAJOR-001 | ba-agent | AGENTS.md | ... | UPDATE | ... | ... |
+
+`Action Type` hợp lệ: `UPDATE`, `ADD`, `DELETE`, `MOVE`, `ASK_CONFIRM`.
+
+## Handoff Export Metadata
+
+Bắt buộc khi export report sang target agent inbox. Nếu không export, ghi `Không áp dụng`.
+
+| Hạng mục | Giá trị |
+|---|---|
+| Export enabled | Yes / No |
+| Target agent system | [ba-agent / ...] |
+| Target inbox | [.claude/input/review-reports/] |
+| Exported report file | [tên file report] |
+| Overwrite existing report | No |
+| Next step for target agent | [prompt gợi ý để target agent đọc report và sửa] |
+
 ## Missing Instructions
 
 - ...

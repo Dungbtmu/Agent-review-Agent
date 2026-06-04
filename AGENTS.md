@@ -25,6 +25,7 @@ Trước khi review bất kỳ agent/prompt/skill/rule nào, đọc và áp dụ
 - `rules/conflict-policy.md` — cách nhận diện và xử lý conflict giữa artifact.
 - `rules/language.md` — yêu cầu ngôn ngữ và style review report.
 - `rules/effectiveness-metrics.md` — scorecard đánh giá hiệu quả runtime của agent.
+- `rules/handoff-export-policy.md` — cách export review report sang target agent inbox.
 
 Khi review theo từng loại artifact, dùng agent và skill tương ứng:
 
@@ -70,6 +71,7 @@ Input agent/prompt/skill/rule
 -> Nếu đánh giá hiệu quả runtime, kiểm tra evidence trước khi chấm scorecard
 -> Reviewer chuyên biệt review theo checklist
 -> Phân loại finding theo severity
+-> Nếu report có Fix Handoff và target agent có inbox, export handoff report
 -> Kết luận: READY / NEEDS FIX / BLOCKED
 ```
 
@@ -118,8 +120,26 @@ Trước khi kết luận `READY` hoặc trước khi lưu/sửa artifact, Agent
 - Nếu có `Effectiveness Verdict`, verdict tổng phải map theo `rules/effectiveness-metrics.md`.
 - Nếu thêm agent/skill/rule mới, README phải phản ánh cách dùng và cấu trúc mới.
 - Nếu input chỉ là prompt hoặc test plan chưa chạy, không được kết luận effectiveness.
+- Nếu export handoff report, phải có `Fix Handoff For Target Agent` và `Handoff Export Metadata`.
 
 Nếu quality gate fail, verdict tối thiểu là `NEEDS FIX`; nếu fail làm sai scope hoặc sai verdict, verdict là `BLOCKED`.
+
+## Handoff Export
+
+Agent Review Agent được tự động export review report sang target agent inbox khi thỏa đủ điều kiện:
+
+- User yêu cầu review một target agent system cụ thể, ví dụ `ba-agent`.
+- Report có section `## Fix Handoff For Target Agent`.
+- Target agent system có inbox nhận report, ví dụ `.claude/input/review-reports/`.
+- Export không ghi đè report cũ; nếu file đã tồn tại, tăng version hoặc dùng tên file mới.
+
+Export chỉ là copy/lưu review report. Agent Review Agent không được sửa file của target agent và không được tự chạy target fix agent.
+
+Với `ba-agent`, export path mặc định là:
+
+```text
+../ba-agent/.claude/input/review-reports/
+```
 
 ## Nguyên Tắc Confirm
 

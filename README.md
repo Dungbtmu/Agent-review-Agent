@@ -40,7 +40,8 @@ Agent Review Agent/
 │   ├── artifact-type-routing.md
 │   ├── conflict-policy.md
 │   ├── language.md
-│   └── effectiveness-metrics.md
+│   ├── effectiveness-metrics.md
+│   └── handoff-export-policy.md
 ├── input/
 │   └── test-cases/
 └── output/
@@ -87,6 +88,22 @@ output/prompt-review-agent-conflict-review-v1.md
 
 Không ghi đè version cũ. Nếu report mới cùng artifact, tăng `v[N]`.
 
+## Export Report Sang Target Agent
+
+Khi review một target agent system như `ba-agent`, Agent Review Agent có thể export report sang inbox của target agent nếu report có section:
+
+```md
+## Fix Handoff For Target Agent
+```
+
+Với `ba-agent`, inbox mặc định:
+
+```text
+../ba-agent/.claude/input/review-reports/
+```
+
+Agent Review Agent chỉ export/copy report. Nó không sửa `ba-agent` và không tự chạy `ba-agent-fix-agent`.
+
 ## Bộ Skill Review
 
 | Skill | Dùng để review |
@@ -123,6 +140,7 @@ Không ghi đè version cũ. Nếu report mới cùng artifact, tăng `v[N]`.
 | `conflict-policy.md` | Precedence và xử lý conflict giữa artifact |
 | `language.md` | Ngôn ngữ và style review report |
 | `effectiveness-metrics.md` | Scorecard chấm hiệu quả runtime của agent |
+| `handoff-export-policy.md` | Export report sang inbox của target agent |
 
 ## Trạng Thái
 
